@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>New Tab</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Pinned Top-Right Utility Controls -->
+  <nav class="top-bar-actions" aria-label="Dashboard Utilities">
+    <button
+      type="button"
+      id="watchlistTrigger"
+      class="header-action-btn"
+      aria-expanded="false"
+      aria-controls="watchlist-widget"
+      title="Toggle Watchlist Widget"
+    >
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+        <line x1="7" y1="4" x2="7" y2="20"></line>
+        <line x1="17" y1="4" x2="17" y2="20"></line>
+        <line x1="2" y1="12" x2="22" y2="12"></line>
+      </svg>
+      <span>Watchlist</span>
+      <span id="watchlistCount" class="watchlist-count-badge">0</span>
+    </button>
+
+    <button
+      type="button"
+      id="addMovieTrigger"
+      class="header-action-btn"
+      aria-haspopup="dialog"
+      aria-expanded="false"
+      aria-controls="add-movie-modal"
+      title="Add Movie to Watchlist"
+    >
+      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+      <span>Add Movie</span>
+    </button>
+
+    <button
+      type="button"
+      id="themeTrigger"
+      class="header-action-btn"
+      aria-haspopup="dialog"
+      aria-expanded="false"
+      aria-controls="themePopover"
+      title="Customize Theme, Surface, Clock Font, Wallpaper &amp; Backup"
+    >
+      <span id="themeTriggerDot" class="theme-trigger-dot" aria-hidden="true"></span>
+      <span>Customize</span>
+    </button>
+
+    <div id="widgetsMenuWrap" class="widgets-menu-wrap">
+      <button
+        type="button"
+        id="widgetsToggleBtn"
+        class="header-action-btn"
+        aria-haspopup="true"
+        aria-expanded="false"
+        aria-controls="widgetsPopover"
+        title="Manage Widgets, Popups &amp; Layout"
+      >
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span>Widgets</span>
+      </button>
+
+      <div
+        id="widgetsPopover"
+        class="widgets-popover"
+        role="menu"
+        aria-label="Toggle Dashboard Widgets and Layout"
+        aria-hidden="true"
+      >
+        <div class="widgets-popover-title">Installed Widgets</div>
+        <label class="widget-toggle-item" role="menuitemcheckbox">
+          <span>Clock &amp; Date</span>
+          <input type="checkbox" id="widgetToggleClock" class="widget-toggle-checkbox" checked />
+        </label>
+        <label class="widget-toggle-item" role="menuitemcheckbox">
+          <span>Search Bar</span>
+          <input type="checkbox" id="widgetToggleSearch" class="widget-toggle-checkbox" checked />
+        </label>
+        <label class="widget-toggle-item" role="menuitemcheckbox">
+          <span>Music Player</span>
+          <input type="checkbox" id="widgetToggleMusic" class="widget-toggle-checkbox" checked />
+        </label>
+        <label class="widget-toggle-item" role="menuitemcheckbox">
+          <span>Quick Shortcuts</span>
+          <input type="checkbox" id="widgetToggleShortcuts" class="widget-toggle-checkbox" />
+        </label>
+        <label class="widget-toggle-item" role="menuitemcheckbox">
+          <span>Movie Watchlist</span>
+          <input type="checkbox" id="widgetToggleWatchlist" class="widget-toggle-checkbox" />
+        </label>
+
+        <div class="widgets-popover-divider"></div>
+        <div class="widgets-popover-title">Dedicated Windows</div>
+        <div class="widgets-popup-row">
+          <button type="button" id="openMusicModalBtn" class="widgets-mini-action">Open Music</button>
+          <button type="button" id="openShortcutsModalBtn" class="widgets-mini-action">Open Shortcuts</button>
+        </div>
+
+        <div class="widgets-popover-divider"></div>
+        <div class="widgets-popover-title">Canvas Layout</div>
+        <label class="widget-toggle-item" role="menuitemcheckbox">
+          <span>Lock Layout</span>
+          <input type="checkbox" id="widgetLockToggle" class="widget-toggle-checkbox" />
+        </label>
+        <button type="button" id="resetLayoutBtn" class="widgets-reset-btn">Reset Layout</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Free-Form Full-Viewport Desktop Widget Canvas -->
+  <main id="widgetCanvas" class="main-stage" aria-label="Widget Canvas">
+    <!-- Widget: Rainmeter Clock & Date -->
+    <section
+      id="clockWidget"
+      class="canvas-widget clock-widget"
+      data-widget-id="clock"
+      data-clock-style="minimal"
+      aria-label="Clock and Date"
+    >
+      <div class="widget-drag-grip" title="Drag to move (Hold Shift to snap to 16px grid)" aria-hidden="true"></div>
+      <div class="clock-module">
+        <div id="clockTime" class="clock-time">
+          <span id="clockHours" class="clock-hours">00</span><span class="clock-colon" aria-hidden="true">:</span><span id="clockMinutes" class="clock-minutes">00</span><span id="clockSeconds" class="clock-seconds">:00</span>
+        </div>
+        <div class="clock-date-divider" aria-hidden="true"></div>
+        <div class="clock-date-overlay">
+          <span id="clockDay" class="clock-day">Saturday</span>
+          <span class="clock-date-sep" aria-hidden="true">·</span>
+          <span id="clockDate" class="clock-date">05 December 2026</span>
+        </div>
+      </div>
+      <div class="widget-resize-handle resize-e" data-resize="e" aria-hidden="true"></div>
+      <div class="widget-resize-handle resize-s" data-resize="s" aria-hidden="true"></div>
+      <div class="widget-resize-handle resize-se" data-resize="se" aria-hidden="true"></div>
+    </section>
+
+    <!-- Widget: Centered Multi-Engine Search Bar -->
+    <section
+      id="searchWidget"
+      class="canvas-widget search-widget"
+      data-widget-id="search"
+      aria-label="Web Search"
+    >
+      <div class="search-widget-inner">
+        <div class="widget-drag-handle-inline" title="Drag to move (Hold Shift to snap to 16px grid)" aria-hidden="true">
+          <svg viewBox="0 0 12 18" width="10" height="14" fill="currentColor" aria-hidden="true">
+            <circle cx="3" cy="3" r="1.2"></circle>
+            <circle cx="9" cy="3" r="1.2"></circle>
+            <circle cx="3" cy="9" r="1.2"></circle>
+            <circle cx="9" cy="9" r="1.2"></circle>
+            <circle cx="3" cy="15" r="1.2"></circle>
+            <circle cx="9" cy="15" r="1.2"></circle>
+          </svg>
+        </div>
+
+        <form id="searchForm" class="search-form" autocomplete="off">
+          <div id="searchEngineSelector" class="search-engine-selector">
+            <button
+              type="button"
+              id="searchEngineTrigger"
+              class="search-engine-trigger"
+              aria-haspopup="listbox"
+              aria-expanded="false"
+              aria-controls="searchEngineMenu"
+              title="Switch Search Engine"
+            ></button>
+            <div
+              id="searchEngineMenu"
+              class="search-engine-menu"
+              role="listbox"
+              aria-label="Search Engines"
+              aria-hidden="true"
+            ></div>
+          </div>
+
+          <span id="searchEngineBadge" class="search-engine-badge"></span>
+
+          <input
+            type="text"
+            id="searchInput"
+            class="search-input"
+            placeholder="Search DuckDuckGo or enter URL..."
+            aria-label="Search query or URL"
+            spellcheck="false"
+          />
+
+          <button
+            type="submit"
+            id="searchSubmitBtn"
+            class="search-submit-btn"
+            aria-label="Search"
+            title="Search"
+          >
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+        </form>
+      </div>
+      <div class="widget-resize-handle resize-e" data-resize="e" aria-hidden="true"></div>
+      <div class="widget-resize-handle resize-se" data-resize="se" aria-hidden="true"></div>
+    </section>
+
+    <!-- Widget: Compact Live Music Player -->
+    <article
+      id="ytmMiniPlayer"
+      class="canvas-widget widget-card ytm-mini-player"
+      data-widget-id="musicPlayer"
+      aria-label="YouTube Music Live Player"
+    >
+      <div id="ytmPlayerContent" class="ytm-player-content"></div>
+      <div class="widget-resize-handle resize-e" data-resize="e" aria-hidden="true"></div>
+      <div class="widget-resize-handle resize-s" data-resize="s" aria-hidden="true"></div>
+      <div class="widget-resize-handle resize-se" data-resize="se" aria-hidden="true"></div>
+    </article>
+
+    <!-- Widget: Quick Shortcuts (Hidden by default, toggleable via + Widgets) -->
+    <article
+      id="shortcutsWidget"
+      class="canvas-widget widget-card shortcuts-widget is-hidden"
+      data-widget-id="shortcuts"
+      aria-label="Quick Shortcuts"
+      aria-hidden="true"
+    >
+      <div class="widget-card-header">
+        <h2 class="widget-card-title">Quick Shortcuts</h2>
+        <div class="widget-header-actions">
+          <button type="button" id="shortcutsAddBtn" class="widget-header-btn">+ Add</button>
+          <button type="button" id="shortcutsExpandBtn" class="widget-header-btn" title="Open Shortcuts Window" aria-label="Open Shortcuts Window">⤢</button>
+        </div>
+      </div>
+      <div
+        id="shortcutsGrid"
+        class="shortcuts-grid"
+        role="list"
+        aria-label="Pinned and Frequent Shortcuts"
+      ></div>
+      <div class="widget-resize-handle resize-e" data-resize="e" aria-hidden="true"></div>
+      <div class="widget-resize-handle resize-s" data-resize="s" aria-hidden="true"></div>
+      <div class="widget-resize-handle resize-se" data-resize="se" aria-hidden="true"></div>
+    </article>
+
+    <!-- Widget: Free-Floating Draggable & Resizable Movie Watchlist -->
+    <article
+      id="watchlist-widget"
+      class="canvas-widget widget-card watchlist-widget is-hidden"
+      data-widget-id="watchlist"
+      aria-label="Movie Watchlist"
+      aria-hidden="true"
+    >
+      <div class="widget-card-header">
+        <h2 class="widget-card-title">Movie Watchlist</h2>
+        <div class="widget-header-actions">
+          <button type="button" id="watchlistWidgetAddBtn" class="widget-header-btn">+ Add</button>
+          <button type="button" id="watchlistWidgetCloseBtn" class="widget-header-btn" title="Hide Watchlist Widget" aria-label="Hide Watchlist Widget">×</button>
+        </div>
+      </div>
+
+      <div class="watchlist-widget-tabs-wrap">
+        <div class="watchlist-tabs" role="tablist" aria-label="Watchlist Filter">
+          <button
+            type="button"
+            id="tabToWatch"
+            class="watchlist-tab-btn active"
+            role="tab"
+            aria-selected="true"
+          >
+            <span>To Watch</span>
+            <span id="toWatchTabCount" class="tab-count-pill">0</span>
+          </button>
+          <button
+            type="button"
+            id="tabWatched"
+            class="watchlist-tab-btn"
+            role="tab"
+            aria-selected="false"
+          >
+            <span>Watched</span>
+            <span id="watchedTabCount" class="tab-count-pill">0</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="watchlistList" class="watchlist-list" role="list" aria-label="Movies"></div>
+
+      <div class="widget-resize-handle resize-e" data-resize="e" aria-hidden="true"></div>
+      <div class="widget-resize-handle resize-s" data-resize="s" aria-hidden="true"></div>
+      <div class="widget-resize-handle resize-se" data-resize="se" aria-hidden="true"></div>
+    </article>
+  </main>
+
+  <!-- Centered Modal: Add Movie to Watchlist -->
+  <div id="watchlistBackdrop" class="modal-overlay modal-overlay-top" aria-hidden="true">
+    <section
+      id="add-movie-modal"
+      class="modal-card modal-card-add-movie"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="addMovieModalTitle"
+      aria-hidden="true"
+    >
+      <div class="modal-header">
+        <h2 id="addMovieModalTitle" class="modal-title">Add Movie</h2>
+        <button type="button" id="watchlistCloseBtn" class="modal-close-btn" aria-label="Close Add Movie">×</button>
+      </div>
+
+      <div id="tmdbKeyBar" class="tmdb-key-bar">
+        <div class="tmdb-key-header">
+          <span id="tmdbKeyStatus" class="tmdb-key-status">TMDB API: Key required for search</span>
+          <button type="button" id="tmdbKeyToggleBtn" class="tmdb-key-toggle-btn">Set API Key</button>
+        </div>
+        <div id="tmdbKeyInputRow" class="tmdb-key-input-row">
+          <input
+            type="text"
+            id="tmdbApiKeyInput"
+            class="modal-input tmdb-key-input masked-key-input"
+            placeholder="Paste TMDB v3 API Key or Read Token"
+            autocomplete="off"
+            data-lpignore="true"
+            spellcheck="false"
+          />
+          <button type="button" id="tmdbKeySaveBtn" class="btn-primary btn-compact">Save</button>
+        </div>
+      </div>
+
+      <form id="watchlistAddForm" class="watchlist-add-form" autocomplete="off">
+        <div id="watchlistSearchWrap" class="watchlist-search-wrap">
+          <input
+            type="text"
+            id="movieTitleInput"
+            class="modal-input"
+            placeholder="Search TMDB or enter movie title..."
+            aria-label="Movie title"
+            required
+          />
+          <button type="button" id="movieSearchBtn" class="btn-secondary btn-compact">Search</button>
+          <div
+            id="movieSuggestionsDropdown"
+            class="movie-suggestions-dropdown"
+            role="listbox"
+            aria-label="TMDB Movie Suggestions"
+            aria-hidden="true"
+          ></div>
+        </div>
+
+        <div id="movieLookupHint" class="movie-lookup-hint" aria-live="polite"></div>
+
+        <div class="watchlist-meta-inputs">
+          <input
+            type="text"
+            id="movieActorInput"
+            class="modal-input"
+            placeholder="Lead cast (auto-filled)"
+            aria-label="Lead actors"
+          />
+          <input
+            type="url"
+            id="moviePosterInput"
+            class="modal-input"
+            placeholder="Poster URL (auto-filled)"
+            aria-label="Poster image URL"
+          />
+        </div>
+
+        <button type="submit" class="btn-primary watchlist-submit-btn">+ Add to Watchlist</button>
+      </form>
+    </section>
+  </div>
+
+  <!-- Centered Modal: Customize Theme, Surface, Clock Font, Wallpaper & Backup -->
+  <div id="customizeBackdrop" class="modal-overlay" aria-hidden="true">
+    <section
+      id="themePopover"
+      class="modal-card modal-card-customize"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="customizeModalTitle"
+      aria-hidden="true"
+    >
+      <div class="modal-header">
+        <h2 id="customizeModalTitle" class="modal-title">Customize</h2>
+        <button type="button" id="customizeCloseBtn" class="modal-close-btn" aria-label="Close Customize">×</button>
+      </div>
+
+      <div class="customize-section">
+        <div class="section-label">Surface Style</div>
+        <div id="surfaceStyleGroup" class="surface-style-group" role="radiogroup" aria-label="Surface Style">
+          <button type="button" id="surfaceFrostedBtn" class="surface-style-btn active" data-surface="frosted" role="radio" aria-checked="true">Frosted Dark</button>
+          <button type="button" id="surfaceLiquidBtn" class="surface-style-btn" data-surface="liquid" role="radio" aria-checked="false">Liquid Glass</button>
+        </div>
+      </div>
+
+      <div class="customize-section">
+        <div class="section-label">Clock Style</div>
+        <div id="clockStyleGroup" class="clock-style-group" role="radiogroup" aria-label="Clock Layout Style">
+          <button type="button" class="clock-style-btn active" data-clock-style="minimal" role="radio" aria-checked="true">Minimal</button>
+          <button type="button" class="clock-style-btn" data-clock-style="stacked" role="radio" aria-checked="false">Stacked</button>
+          <button type="button" class="clock-style-btn" data-clock-style="split" role="radio" aria-checked="false">Split Sec</button>
+          <button type="button" class="clock-style-btn" data-clock-style="glass" role="radio" aria-checked="false">Glass Frame</button>
+        </div>
+      </div>
+
+      <div class="customize-section">
+        <div class="section-label">Clock Font</div>
+        <div id="clockFontList" class="clock-font-list" role="radiogroup" aria-label="Clock Font Style"></div>
+      </div>
+
+      <div class="customize-section">
+        <div class="section-label">Color Theme</div>
+        <div id="themePresetsList" class="theme-presets-list" role="radiogroup" aria-label="Color Theme Presets"></div>
+
+        <div class="custom-accent-row">
+          <span>Custom Accent</span>
+          <div class="custom-accent-controls">
+            <span id="customAccentHex" class="custom-accent-hex">#e11d48</span>
+            <input type="color" id="customAccentInput" value="#e11d48" aria-label="Pick custom accent color" />
+          </div>
+        </div>
+      </div>
+
+      <div class="customize-section">
+        <div class="section-label">Custom Wallpaper</div>
+        <div class="action-btn-row">
+          <label for="wallpaperFileInput" class="btn-secondary btn-block">Upload Image</label>
+          <input type="file" id="wallpaperFileInput" accept="image/*" hidden />
+          <button type="button" id="wallpaperClearBtn" class="btn-secondary btn-block">Clear</button>
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-header">
+            <span>Dim Overlay</span>
+            <span id="wallpaperDimValue" class="slider-value">55%</span>
+          </div>
+          <input type="range" id="wallpaperDimInput" min="0" max="90" value="55" aria-label="Wallpaper dim overlay" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-header">
+            <span>Background Blur</span>
+            <span id="wallpaperBlurValue" class="slider-value">2px</span>
+          </div>
+          <input type="range" id="wallpaperBlurInput" min="0" max="20" value="2" aria-label="Wallpaper blur amount" />
+        </div>
+      </div>
+
+      <div class="customize-section">
+        <div class="section-label">Settings Backup</div>
+        <div class="action-btn-row">
+          <button type="button" id="backupExportBtn" class="btn-secondary btn-block">Export JSON</button>
+          <button type="button" id="backupImportBtn" class="btn-secondary btn-block">Import JSON</button>
+          <input type="file" id="backupImportInput" accept="application/json,.json" hidden />
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Centered Modal: Dedicated Music Player Window -->
+  <div id="musicModalBackdrop" class="modal-overlay" aria-hidden="true">
+    <section
+      id="musicModalCard"
+      class="modal-card modal-card-music"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="musicModalTitle"
+      aria-hidden="true"
+    >
+      <div class="modal-header">
+        <h2 id="musicModalTitle" class="modal-title">Now Playing</h2>
+        <button type="button" id="musicModalCloseBtn" class="modal-close-btn" aria-label="Close Music Window">×</button>
+      </div>
+      <div id="musicModalBody" class="music-modal-body"></div>
+    </section>
+  </div>
+
+  <!-- Centered Modal: Dedicated Shortcuts Window -->
+  <div id="shortcutsModalBackdrop" class="modal-overlay" aria-hidden="true">
+    <section
+      id="shortcutsModalCard"
+      class="modal-card modal-card-shortcuts"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="shortcutsModalTitle"
+      aria-hidden="true"
+    >
+      <div class="modal-header">
+        <h2 id="shortcutsModalTitle" class="modal-title">Quick Shortcuts</h2>
+        <div class="widget-header-actions">
+          <button type="button" id="shortcutsModalAddBtn" class="btn-secondary btn-compact">+ Add Shortcut</button>
+          <button type="button" id="shortcutsModalCloseBtn" class="modal-close-btn" aria-label="Close Shortcuts Window">×</button>
+        </div>
+      </div>
+      <div
+        id="shortcutsModalGrid"
+        class="shortcuts-modal-grid"
+        role="list"
+        aria-label="All Shortcuts"
+      ></div>
+    </section>
+  </div>
+
+  <!-- Centered Modal: Add Shortcut -->
+  <div id="modalOverlay" class="modal-overlay modal-overlay-top" role="dialog" aria-modal="true" aria-labelledby="addShortcutModalTitle" aria-hidden="true">
+    <div class="modal-card modal-card-compact">
+      <div class="modal-header">
+        <h3 id="addShortcutModalTitle" class="modal-title">Add Shortcut</h3>
+        <button type="button" id="modalCloseBtn" class="modal-close-btn" aria-label="Close modal">×</button>
+      </div>
+
+      <form id="addShortcutForm" class="modal-form" autocomplete="off">
+        <div class="form-group">
+          <label for="shortcutTitleInput" class="form-label">Name</label>
+          <input type="text" id="shortcutTitleInput" class="modal-input" placeholder="e.g. GitHub" />
+        </div>
+
+        <div class="form-group">
+          <label for="shortcutUrlInput" class="form-label">URL</label>
+          <input type="text" id="shortcutUrlInput" class="modal-input" placeholder="e.g. github.com" required />
+        </div>
+
+        <div id="formError" class="form-error" role="alert"></div>
+
+        <div class="modal-actions">
+          <button type="button" id="modalCancelBtn" class="btn-secondary">Cancel</button>
+          <button type="submit" class="btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
